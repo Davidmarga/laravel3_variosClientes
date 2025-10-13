@@ -172,6 +172,9 @@ crearBtn.addEventListener('click',async(e)=>{
     }catch(err){
       alert("Error al conectar al servidor");
     }
+
+   let $tipo = data["tipoCredit"];
+   fetchCoasters($tipo); //actualizo el array con la coaster que acabo de añadir
 });
 
 //Traer atracciones
@@ -186,7 +189,10 @@ btnShowFlats.addEventListener("click",()=> fetchCoasters("flat"));
 btnShowAquas.addEventListener("click",()=> fetchCoasters("aqua"));
 btnShowFerias.addEventListener("click",()=> fetchCoasters("feria"));
 
+//funcion para crear los filtros, con las coasters que han venido de la api, correspondientes al boton que se pulso para llamar a la api
+//asi por muchas veces que renderice las tarjetas, porque estoy aplicando los filtros, los filtros cargaran todos los datos y ya no cambiaran
 
+} //cerramos aqui displayAdmin, porque estas funciones de debajo se llaman desde el html y si estan dentro de una funcion, no son accesibles, tienen que ser globales, asi que hay que dejarlas fuera de otras funciones
 
 async function fetchCoasters(tipo){
   let url = "http://localhost:8000/api/coasters/admin?tipoCredit="+tipo;
@@ -213,13 +219,6 @@ async function fetchCoasters(tipo){
     alert("error en la red");
   }
 };
-
-//funcion para crear los filtros, con las coasters que han venido de la api, correspondientes al boton que se pulso para llamar a la api
-//asi por muchas veces que renderice las tarjetas, porque estoy aplicando los filtros, los filtros cargaran todos los datos y ya no cambiaran
-
-
-
-} //cerramos aqui displayAdmin, porque estas funciones de debajo se llaman desde el html y si estan dentro de una funcion, no son accesibles, tienen que ser globales, asi que hay que dejarlas fuera de otras funciones
 
 let board = document.getElementById('board');
 let filters = document.getElementById('filters');
@@ -360,11 +359,14 @@ function updateRankings() {
   document.querySelectorAll(".ranking-text").forEach((el, index) => {
     el.textContent = index + 1; // renumera en el orden actual
   });
+
+  actualizarRankinsBbdd();
+
 }
 
 //funcion para actualizar los rankings
 
-document.getElementById("btnUpdateRankings").addEventListener('click',async ()=>{
+  async function actualizarRankinsBbdd () {
   const cards = document.querySelectorAll(".tarjeta-coaster");
   let arrayIdRanking=[];
 
@@ -395,7 +397,15 @@ document.getElementById("btnUpdateRankings").addEventListener('click',async ()=>
     console.error(err);
     alert("Error al conectar al servidor");
   }
-});
+
+  //actualizo el array de datos, con el tipo de cosaster que estoy trabajando, con los rankings actualizados
+let titulo = document.querySelector("#board h2");
+if (titulo) {
+  // sacamos la palabra antes del primer espacio o paréntesis
+  let tipoActual = titulo.textContent.split(" ")[0].trim().toLowerCase();
+  fetchCoasters(tipoActual);
+}
+};
 
 //funcion hacer los campos de la tarjeta editables
 
